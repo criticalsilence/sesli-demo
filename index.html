@@ -197,8 +197,14 @@
         });
         vapi.on('error', (e) => {
           console.error(e);
-          const msg = (e && (e.message || e.errorMsg || e.error)) || '';
-          setStatus('Bir aksaklık oldu' + (msg ? ': ' + msg : '') + '. Sayfayı yenileyip tekrar deneyin.', true);
+          const type = (e && e.type) || '';
+          let text = 'Bir aksaklık oldu. Sayfayı yenileyip tekrar dene.';
+          if (type === 'daily-call-object-creation-error' || type === 'start-method-error') {
+            text = 'Mikrofon açılamadı. Tarayıcının adres çubuğundaki kilit simgesinden mikrofon iznini aç, ya da Safari/Chrome ile tekrar dene.';
+          } else if (type === 'ejected' || type === 'meeting-ended') {
+            text = 'Görüşme sona erdi.';
+          }
+          setStatus(text, true);
           resetUI();
         });
         vapi.on('call-end', () => {
