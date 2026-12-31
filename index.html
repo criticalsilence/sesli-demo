@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Caner Bey'in Demo Asistanı</title>
+<meta name="description" content="3 dakikalık sesli demo: kliniğiniz için yapay zekâ asistanı.">
+<meta name="theme-color" content="#0f2f3a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f2f3a'/%3E%3Ccircle cx='32' cy='26' r='9' fill='%2378e0c4'/%3E%3Cpath d='M18 46c2-7 8-11 14-11s12 4 14 11' fill='none' stroke='%2378e0c4' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0f2f3a; --bg2:#0b242d; --mint:#78e0c4; --mint2:#49c7a8;
+    --cream:#f6f1e6; --ink:#0e2a33; --muted:#8fb0b8; --warn:#ffb4a2;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:radial-gradient(120% 80% at 50% 0%, #1a4350 0%, var(--bg) 45%, var(--bg2) 100%);
+    color:var(--cream); font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    display:flex; flex-direction:column; min-height:100dvh; -webkit-font-smoothing:antialiased;
+  }
+  main{flex:1; display:flex; flex-direction:column; align-items:center; padding:26px 18px 18px; text-align:center}
+  .badge{
+    display:inline-flex; align-items:center; gap:8px; font-size:12.5px; letter-spacing:.06em;
+    text-transform:uppercase; color:var(--mint); border:1px solid rgba(120,224,196,.35);
+    padding:6px 12px; border-radius:999px; background:rgba(120,224,196,.08); font-weight:700;
+  }
+  .badge i{width:7px;height:7px;border-radius:50%;background:var(--mint);display:inline-block;box-shadow:0 0 10px var(--mint)}
+  h1{font-size:27px; line-height:1.18; margin:16px 0 8px; font-weight:750; letter-spacing:-.01em}
+  h1 span{color:var(--mint)}
+  .sub{color:#cfe3e6; font-size:15px; max-width:340px; margin:0 auto}
+  .who{margin-top:14px; font-size:13px; color:var(--muted)}
+  /* call button */
+  .stage{margin:26px 0 6px; display:flex; flex-direction:column; align-items:center; gap:14px}
+  .mic-btn{
+    width:168px; height:168px; border-radius:50%; border:0; cursor:pointer; position:relative;
+    background:linear-gradient(160deg,#8ff0d6 0%, #35b796 55%, #1c8d73 100%);
+    color:#07242b; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+    box-shadow:0 18px 50px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.35);
+    transition:transform .15s ease, box-shadow .2s ease; font-weight:800; font-size:15px;
+  }
+  .mic-btn:hover{transform:translateY(-2px)}
+  .mic-btn:active{transform:scale(.98)}
+  .mic-btn svg{width:52px;height:52px}
+  .mic-btn::before{
+    content:""; position:absolute; inset:-14px; border-radius:50%; border:1px solid rgba(120,224,196,.35);
+    animation:pulse 2.4s ease-out infinite;
+  }
+  .mic-btn.live{background:linear-gradient(160deg,#ffd6c9 0%, #e2836a 55%, #b9543c 100%); color:#2b0c06}
+  .mic-btn.live::before{border-color:rgba(255,180,162,.5); animation-duration:1.4s}
+  .mic-btn.connecting{filter:saturate(.6)}
+  @keyframes pulse{0%{transform:scale(.96);opacity:.9}100%{transform:scale(1.14);opacity:0}}
+  .timer{font-variant-numeric:tabular-nums; font-size:15px; color:var(--mint); font-weight:700; letter-spacing:.06em}
+  .status{min-height:22px; font-size:14.5px; color:#d7e7ea}
+  .status.err{color:var(--warn)}
+  /* transcript */
+  .panel{
+    width:100%; max-width:380px; margin:14px auto 0; text-align:left;
+    background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.09);
+    border-radius:16px; padding:12px 14px; max-height:210px; overflow:auto; display:none;
+  }
+  .panel.open{display:block}
+  .line{margin:0 0 10px; font-size:14px}
+  .line:last-child{margin-bottom:0}
+  .line b{display:block; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:2px; font-weight:700}
+  .line.user b{color:#f0c987}
+  .line.assistant b{color:var(--mint)}
+  /* footer bits */
+  .hints{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:22px}
+  .hint{font-size:12.5px; color:#c6dde2; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.09); padding:6px 10px; border-radius:999px}
+  footer{padding:14px 16px 22px; text-align:center; font-size:12px; color:var(--muted)}
+  footer a{color:var(--mint); text-decoration:none}
+  .note{font-size:11.5px; color:var(--muted); margin-top:10px; max-width:330px}
+  @media (max-height:720px){
+    main{padding-top:16px}
+    .mic-btn{width:142px;height:142px}
+    .mic-btn svg{width:44px;height:44px}
+    h1{font-size:23px; margin-top:10px}
+    .stage{margin-top:16px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="badge"><i></i> Caner Bey'in demo asistanı</div>
+  <h1>3 dakikada <span>deneyin</span></h1>
+  <p class="sub">Kliniğiniz için yapay zekâ telefonda nasıl konuşuyor? Dokunarak başlayın, sözünü kesin, soru sorun.</p>
+  <div class="who">Türkçe · İngilizce · Rusça · Arapça</div>
+
+  <div class="stage">
+    <button class="mic-btn" id="micBtn" aria-label="Görüşmeyi başlat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="9" y="2.5" width="6" height="11.5" rx="3"/>
+        <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/>
+        <path d="M12 18v3"/>
+      </svg>
+      <span id="btnLabel">Konuşmaya başla</span>
+    </button>
+    <div class="timer" id="timer">03:00</div>
+    <div class="status" id="status">Mikrofon izni isteyeceğim, kulaklıkla daha rahat olur.</div>
+  </div>
+
+  <div class="panel" id="panel" aria-live="polite"></div>
+  <div class="hints">
+    <span class="hint">Sor, durdur, tekrar sor</span>
+    <span class="hint">3 dakika</span>
+    <span class="hint">Kayıt: kalite için</span>
+  </div>
+</main>
+<footer>
+  Caner Bey'in ekibi · sesli yapay zekâ demo · <a href="https://vapi.ai" target="_blank" rel="noopener">Vapi</a>
+</footer>
+
+<script src="./config.js"></script>
+<script type="module">
+  const $ = (id) => document.getElementById(id);
+  const btn = $('micBtn'), btnLabel = $('btnLabel'), statusEl = $('status'), timerEl = $('timer'), panel = $('panel');
+
+  const cfg = window.DEMO_CONFIG || {};
+  const MAX_SECONDS = cfg.maxSeconds || 180;
+
+  let vapi = null, state = 'idle', timerId = null, remaining = MAX_SECONDS;
+
+  function setStatus(text, isErr = false) {
+    statusEl.textContent = text;
+    statusEl.classList.toggle('err', !!isErr);
+  }
+  function fmt(s) {
+    s = Math.max(0, Math.floor(s));
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+  function tick() {
+    remaining -= 1;
+    timerEl.textContent = fmt(remaining);
+    if (remaining <= 15) timerEl.style.color = '#ffb4a2';
+    if (remaining <= 0) { stopCall('Süre doldu, teşekkürler.'); }
+  }
+  function addLine(role, text) {
+    if (!text) return;
+    panel.classList.add('open');
+    if (role === 'user') {
+      // birbirini izleyen kısmi cümleleri tek satırda birleştir
+      const lastWrap = panel.lastElementChild;
+      if (lastWrap && lastWrap.classList.contains('user')) {
+        const sp = lastWrap.querySelector('span');
+        if (sp) { sp.textContent = text; panel.scrollTop = panel.scrollHeight; return; }
+      }
+    }
+    const wrap = document.createElement('div');
+    wrap.className = 'line ' + (role === 'user' ? 'user' : 'assistant');
+    const label = document.createElement('b');
+    label.textContent = role === 'user' ? 'Siz' : 'Asistan';
+    const t = document.createElement('span');
+    t.textContent = text;
+    wrap.appendChild(label); wrap.appendChild(t);
+    panel.appendChild(wrap);
+    panel.scrollTop = panel.scrollHeight;
+  }
+
+  async function startCall() {
+    if (state !== 'idle') return;
+    if (!cfg.publicKey || cfg.publicKey.startsWith('VAPI_') || !cfg.assistantId || cfg.assistantId.startsWith('VAPI_')) {
+      setStatus('Ayarlar eksik: config.js içine Vapi public key ve assistant ID girilmeli.', true);
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setStatus('Bu tarayıcı mikrofonu desteklemiyor. Safari veya Chrome ile deneyin.', true);
+      return;
+    }
+    state = 'connecting';
+    btn.classList.add('connecting');
+    btnLabel.textContent = 'Bağlanıyor…';
+    setStatus('Bağlanıyorum, bir saniye…');
+    panel.innerHTML = ''; panel.classList.remove('open');
+
+    try {
+      if (!vapi) {
+        const mod = await import('https://esm.sh/@vapi-ai/web@2?bundle');
+        const Vapi = mod.default;
+        vapi = new Vapi(cfg.publicKey);
+
+        vapi.on('call-start', () => {
+          state = 'live';
+          btn.classList.remove('connecting'); btn.classList.add('live');
+          btnLabel.textContent = 'Bitir';
+          setStatus('Dinliyorum — konuşabilirsiniz.');
+          remaining = MAX_SECONDS; timerEl.textContent = fmt(remaining); timerEl.style.color = '';
+          clearInterval(timerId); timerId = setInterval(tick, 1000);
+        });
+        vapi.on('speech-start', () => { if (state === 'live') setStatus('Asistan konuşuyor…'); });
+        vapi.on('speech-end', () => { if (state === 'live') setStatus('Dinliyorum…'); });
+        vapi.on('transcript', (m) => {
+          if (!m || !m.transcript) return;
+          const role = m.role === 'user' ? 'user' : 'assistant';
+          if (role === 'user' && !m.transcript.trim()) return;
+          addLine(role, m.transcript);
+        });
+        vapi.on('error', (e) => {
+          console.error(e);
+          const msg = (e && (e.message || e.errorMsg || e.error)) || '';
+          setStatus('Bir aksaklık oldu' + (msg ? ': ' + msg : '') + '. Sayfayı yenileyip tekrar deneyin.', true);
+          resetUI();
+        });
+        vapi.on('call-end', () => {
+          clearInterval(timerId);
+          if (state !== 'idle') {
+            setStatus('Görüşme tamamlandı, teşekkürler. Ekibe iletildi.');
+          }
+          resetUI(false);
+        });
+      }
+      await vapi.start(cfg.assistantId);
+    } catch (e) {
+      console.error(e);
+      const msg = (e && (e.message || e)) || '';
+      const perm = String(msg).toLowerCase().includes('permission') || String(msg).toLowerCase().includes('denied');
+      setStatus(perm ? 'Mikrofon izni kapalı. Tarayıcıdan izin verip tekrar deneyin.' : 'Bağlanamadım. İnternetini kontrol edip tekrar dene.', true);
+      resetUI();
+    }
+  }
+
+  function resetUI(clearTimer = true) {
+    state = 'idle';
+    btn.classList.remove('live', 'connecting');
+    btnLabel.textContent = 'Tekrar konuş';
+    clearInterval(timerId);
+    if (clearTimer) { remaining = MAX_SECONDS; timerEl.textContent = fmt(remaining); timerEl.style.color = ''; }
+  }
+
+  async function stopCall(reason) {
+    if (!vapi) return;
+    try { await vapi.stop(); } catch (e) {}
+    clearInterval(timerId);
+    setStatus(reason || 'Görüşme bitirildi. Teşekkürler.');
+    resetUI();
+  }
+
+  btn.addEventListener('click', () => {
+    if (state === 'live') stopCall('Görüşme bitirildi. Teşekkürler.');
+    else if (state === 'idle') startCall();
+  });
+</script>
+</body>
+</html>
