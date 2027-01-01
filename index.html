@@ -114,7 +114,7 @@
   Caner Bey'in ekibi · sesli yapay zekâ demo · <a href="https://vapi.ai" target="_blank" rel="noopener">Vapi</a>
 </footer>
 
-<script src="./config.js"></script>
+<script src="./config.js?v=3"></script>
 <script type="module">
   const $ = (id) => document.getElementById(id);
   const btn = $('micBtn'), btnLabel = $('btnLabel'), statusEl = $('status'), timerEl = $('timer'), panel = $('panel');
@@ -129,6 +129,9 @@
   function setStatus(text, isErr = false) {
     statusEl.textContent = text;
     statusEl.classList.toggle('err', !!isErr);
+  }
+  function setErr(text, code) {
+    setStatus(text + (code ? ' · kod: ' + String(code).replace(/^call\.start\./, '').slice(0, 40) : ''), true);
   }
   function fmt(s) {
     s = Math.max(0, Math.floor(s));
@@ -210,7 +213,7 @@
       } else if (t.includes('notfound') || t.includes('devicesnotfound')) {
         setStatus('Mikrofon bulunamadı. Kulaklık takılıysa çıkar ya da başka tarayıcıyla dene.', true);
       } else {
-        setStatus('Mikrofon açılamadı. Tarayıcıdan izin ver ve tekrar dene.', true);
+        setErr('Mikrofon açılamadı. Tarayıcıdan izin ver ve tekrar dene.', t || 'preflight');
       }
       resetUI();
     });
@@ -226,7 +229,7 @@
       } else if (type === 'ejected' || type === 'meeting-ended') {
         text = 'Görüşme sona erdi.';
       }
-      setStatus(text, true);
+      setErr(text, type || 'error');
       resetUI();
     });
 
@@ -272,14 +275,14 @@
         p.catch((err) => {
           console.error(err);
           clearTimeout(connectTimerId);
-          setStatus('Bağlanamadım. İnterneti ve mikrofon iznini kontrol edip tekrar dene.', true);
+          setErr('Bağlanamadım. İnterneti ve mikrofon iznini kontrol edip tekrar dene.', (err && (err.type || err.message)) || 'start');
           resetUI();
         });
       }
     } catch (err) {
       console.error(err);
       clearTimeout(connectTimerId);
-      setStatus('Bağlanamadım. Sayfayı yenileyip tekrar dene.', true);
+      setErr('Bağlanamadım. Sayfayı yenileyip tekrar dene.', 'exception');
       resetUI();
     }
   }
