@@ -305,9 +305,24 @@
     resetUI();
   }
 
+  function inAppBrowserName() {
+    const ua = navigator.userAgent || '';
+    if (/Instagram/i.test(ua)) return 'Instagram';
+    if (/FBAN|FBAV|FB_IAB/i.test(ua)) return 'Facebook';
+    if (/WhatsApp/i.test(ua)) return 'WhatsApp';
+    if (/MicroMessenger/i.test(ua)) return 'WeChat';
+    if (/\bLine\//i.test(ua)) return 'LINE';
+    if (/Twitter/i.test(ua)) return 'X';
+    return '';
+  }
+
   async function init() {
+    const inApp = inAppBrowserName();
+    if (inApp) {
+      setErr(inApp + ' içindeki tarayıcı mikrofonu kullanamıyor. Sağ üstteki menüden "Safari\'de Aç" (Android\'de Chrome) seçip devam et.', 'inapp');
+    }
     if (VapiClass) return;
-    setStatus('Hazırlanıyor…');
+    if (!inApp) setStatus('Hazırlanıyor…');
     VapiClass = await loadSdk();
     if (!VapiClass) {
       loadError = true;
@@ -315,7 +330,7 @@
       return;
     }
     buildVapi();
-    setStatus('Hazır. Mikrofon izni isteyeceğim, kulaklıkla daha rahat olur.');
+    if (!inApp) setStatus('Hazır. Mikrofon izni isteyeceğim, kulaklıkla daha rahat olur.');
   }
 
   btn.addEventListener('click', () => {
